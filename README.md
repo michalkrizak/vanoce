@@ -1,6 +1,6 @@
 # Web „New York 2027“ 🗽
 
-Statický web pro Karolínu: vánoční trezor (tajná čísla 1, 0, 0, 8 z krabiček, pak heslo **JFK** z palubenky, animace letu Praha → New York), odpočet do odletu, plán po dnech s interaktivní mapou, fotky míst, bydlení, bucket list a užitečné info.
+Statický web pro Karolínu: zlatý trezor (tajná čísla 1, 0, 0, 8 z krabiček odjistí vnější zámky, číslo letu **643** z palubenky otevře jádro; pak animace letu Praha → New York), odpočet do odletu, plán po dnech s interaktivní mapou, fotky míst, bydlení, bucket list a užitečné info.
 
 ## Soubory
 - `index.html`: celý web (HTML, CSS i JS v jednom souboru)
@@ -27,7 +27,7 @@ Mapa potřebuje web běžící přes http(s). Otevřená lokálně jako `file://
 - **Plán po dnech:** pole `DAYS` v `index.html`. Každý den má zastávky s časem, názvem, popisem, fotkou (`img/…`) a souřadnicemi.
 - **Bucket list:** pole `LISTS`.
 - **Galerie:** pole `GALLERY`.
-- **Trezor:** konstanty `DIGITS`, `WORD` a texty `HINTS`.
+- **Trezor:** konstanty `DIGITS`, `FINAL` a texty `HINTS`.
 
 Postup v trezoru i odemčení si prohlížeč pamatuje. Pro nový test otevři adresu s `?reset` na konci (nebo ↺ vpravo dole na trezoru).
 
