@@ -1,0 +1,12 @@
+# Nasazení statického webu na GitLab Pages (stačí zkopírovat soubory do složky public)
+pages:
+  image: alpine:latest
+  stage: deploy
+  script:
+    - mkdir public
+    - cp -r index.html img public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

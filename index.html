@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1626">
+<title>New York 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗽</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* ===== Barvy a základ (navazují na palubní lístky: navy, zlatá, červená) ===== */
+:root{
+  --bg:#0b1626; --bg2:#0f1e33; --card:#13253d; --card2:#183050; --line:rgba(255,255,255,.09);
+  --ink:#eef2f7; --muted:#9db0c6; --gold:#f2b705; --red:#e0364b; --navy:#0b2a4a;
+  --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.35);
+  --serif:"Fraunces", Georgia, serif; --sans:"Inter","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--gold)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+section{padding:72px 0 8px;scroll-margin-top:60px}
+.eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h2{font-family:var(--serif);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:640px;margin:0 0 28px;font-size:17px}
+
+/* ===== Zámek (heslo 1008) ===== */
+body.locked{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(1200px 600px at 50% 110%,#1b3a63 0%,transparent 60%),linear-gradient(#060d18,#0b1626);
+  transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .9s}
+#gate.open{transform:translateY(-100%);opacity:.6}
+.gate-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gate-sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite alternate}
+@keyframes tw{to{opacity:.15}}
+.gate-city{position:absolute;left:0;right:0;bottom:0;height:34vh;opacity:.9}
+.gate-box{position:relative;text-align:center;max-width:420px;width:100%}
+.gate-brand{font-weight:800;letter-spacing:.2em;font-size:13px;color:var(--muted)}
+.gate-brand b{color:var(--gold)}
+.gate-lock{font-size:54px;margin:18px 0 6px;display:inline-block;transition:transform .4s}
+.gate-box h1{font-family:var(--serif);font-size:34px;margin:0 0 6px}
+.gate-box p{color:var(--muted);margin:0 0 26px}
+.digits{display:flex;gap:12px;justify-content:center}
+.digits input{width:62px;height:78px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
+  color:#fff;font:700 38px/1 Consolas,"Courier New",monospace;text-align:center;caret-color:var(--gold);outline:none;transition:border-color .2s,background .2s}
+.digits input:focus{border-color:var(--gold);background:rgba(242,183,5,.08)}
+.digits.bad{animation:shake .45s}
+.digits.good input{border-color:#3ecf8e;background:rgba(62,207,142,.12)}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.gate-msg{min-height:24px;margin-top:18px;color:var(--muted);font-size:15px}
+
+/* ===== Hero s odpočtem ===== */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:0 0 64px;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:url(img/skyline.jpg) center/cover;transform:scale(1.06);animation:drift 30s ease-in-out infinite alternate}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,22,38,.25) 0%,rgba(11,22,38,.55) 45%,var(--bg) 100%)}
+@keyframes drift{to{transform:scale(1.14) translateY(-2%)}}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(46px,10vw,108px);line-height:.95;margin:14px 0 14px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .sub{font-size:clamp(16px,2.4vw,20px);color:#d6e0ec;margin:0 0 30px}
+.count{display:flex;gap:10px;flex-wrap:wrap}
+.count div{background:rgba(11,22,38,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:84px;text-align:center}
+.count b{display:block;font:800 clamp(28px,5vw,40px)/1 var(--serif);color:#fff}
+.count span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.count-note{margin-top:14px;color:var(--muted);font-size:14px}
+
+/* ===== Navigace ===== */
+nav{position:sticky;top:0;z-index:50;background:rgba(11,22,38,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;transition:background .2s,color .2s}
+nav a:hover,nav a.on{color:#0b1626;background:var(--gold)}
+
+/* ===== Lety (trasa) ===== */
+.legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.leg{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.leg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
+.leg.ret::before{background:var(--red)} .leg.bus::before{background:#3ecf8e}
+.leg .when{font-size:13px;color:var(--muted);font-weight:600}
+.leg .rt{display:flex;align-items:center;gap:12px;margin:10px 0 6px}
+.leg .rt b{font:800 34px/1 var(--serif)}
+.leg .rt .ln{flex:1;border-top:2px dashed rgba(255,255,255,.25);position:relative}
+.leg .rt .ln::after{content:"✈";position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:var(--gold);font-size:18px}
+.leg.bus .rt .ln::after{content:"🚌";font-size:15px;top:-13px}
+.leg .tm{display:flex;justify-content:space-between;font-size:14px;color:#d6e0ec}
+.leg .via{margin-top:10px;font-size:13px;color:var(--muted)}
+
+/* ===== Plán po dnech + mapa ===== */
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;min-width:96px;transition:transform .15s,background .2s,border-color .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.chip b{font-size:15px}
+.chip.on{background:var(--c,var(--gold));border-color:transparent;color:#0b1626}
+.chip.on small{color:rgba(11,22,38,.7)}
+.planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.mapbox{position:sticky;top:76px;height:calc(100svh - 100px);max-height:720px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+#map{width:100%;height:100%;background:#dfe6ee}
+.leaflet-tile-pane{filter:saturate(.8)}
+.day-head{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.day-head::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--c);opacity:.18}
+.day-head .eyebrow{color:var(--c)}
+.day-head h3{font-family:var(--serif);font-size:30px;line-height:1.1;margin:6px 0 8px}
+.day-head p{margin:0;color:#c9d6e4}
+.stops{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative}
+.stop{display:grid;grid-template-columns:112px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+.stop:hover,.stop.on{border-color:var(--c);background:var(--card2)}
+.stop:hover{transform:translateX(3px)}
+.stop .ph{position:relative;min-height:112px;background:linear-gradient(135deg,var(--c),#0b2a4a)}
+.stop .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stop .ph .n{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#0b1626;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.stop .ph .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:40px}
+.stop .tx{padding:12px 14px 12px 0}
+.stop .t{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--c)}
+.stop h4{margin:2px 0 4px;font-size:17px;line-height:1.25}
+.stop p{margin:0;font-size:14px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tg{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg2);color:#c9d6e4;border:1px solid var(--line)}
+.tg.film{color:#ffd76a;border-color:rgba(242,183,5,.35)}
+.tg.free{color:#7ee2b0;border-color:rgba(62,207,142,.35)}
+.tg.cost{color:#ffb4bf;border-color:rgba(224,54,75,.35)}
+.home{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--gold);display:grid;place-items:center;font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.go{font-size:12.5px;color:#9fc2e6;margin-bottom:4px;line-height:1.4}
+.back{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px dashed var(--line);font-size:14px;color:#c9d6e4}
+.tip{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(242,183,5,.09);border:1px dashed rgba(242,183,5,.4);color:#f5e3a6;font-size:15px}
+.tip b{color:var(--gold)}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);font:800 13px/1 var(--sans);color:#0b1626}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden}
+.leaflet-popup-content{margin:0;width:220px!important;font-family:var(--sans)}
+.pop img{width:100%;height:120px;object-fit:cover}
+.pop div{padding:10px 12px;color:#16202a}
+.pop b{display:block;font-size:14px}
+.pop small{color:#5d6b78}
+
+/* ===== Rozpočet ===== */
+.budget{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.bcol{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.bcol h3{margin:0 0 10px;font-family:var(--serif);font-size:22px}
+.brow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.brow b{white-space:nowrap}
+.brow.sum{border-bottom:0;margin-top:4px;color:var(--gold);font-size:17px}
+
+/* ===== Galerie ===== */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.gallery figure{margin:0;position:relative;border-radius:16px;overflow:hidden;cursor:zoom-in;border:1px solid var(--line)}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .6s}
+.gallery figure:hover img{transform:scale(1.05)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(6,13,24,.85));font-weight:600;font-size:15px}
+.gallery figcaption small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+
+/* ===== Bydlení ===== */
+.stay{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.stay-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stay-card img{width:100%;height:240px;object-fit:cover}
+.stay-card .in{padding:20px}
+.stay-card h3{font-family:var(--serif);font-size:26px;margin:4px 0 8px}
+.home-map{height:220px;border-radius:14px;overflow:hidden;margin-top:14px;border:1px solid var(--line)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;background:var(--gold);color:#0b1626;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.25)}
+.small-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.fact{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.fact small{display:block;color:var(--muted);font-size:12px}
+.fact b{font-size:15px}
+/* Výběr ubytování */
+.stays{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.stay-card{position:relative;transition:border-color .2s,box-shadow .2s}
+.stay-card.picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+.stay-card .badge{position:absolute;left:14px;top:14px;background:rgba(11,22,38,.85);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.stay-card.picked .badge{background:var(--gold);color:#0b1626}
+.pc{list-style:none;padding:0;margin:12px 0 0;font-size:14px;display:grid;gap:4px}
+.pc li{padding-left:22px;position:relative;color:#c9d6e4}
+.pc li::before{position:absolute;left:0}
+.pc .plus::before{content:"👍"} .pc .minus::before{content:"🤔"}
+.btn.pick{background:transparent;color:var(--gold);border:1px solid var(--gold);cursor:pointer}
+.picked .btn.pick{background:var(--gold);color:#0b1626}
+.stays-map{height:380px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+.home.alt{opacity:.75;border-color:#9db0c6;width:28px;height:28px;font-size:14px}
+
+/* ===== Ochutnat a zažít (checklist) ===== */
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.list h3{margin:0 0 4px;font-family:var(--serif);font-size:24px}
+.list .prog{font-size:13px;color:var(--muted);margin-bottom:12px}
+.bar{height:6px;background:var(--bg2);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.list label{display:flex;gap:12px;align-items:flex-start;padding:9px 6px;border-radius:10px;cursor:pointer;transition:background .2s}
+.list label:hover{background:var(--bg2)}
+.list input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.3);margin:1px 0 0;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s}
+.list input:checked{background:var(--gold);border-color:var(--gold)}
+.list input:checked::after{content:"✓";color:#0b1626;font-weight:800;font-size:14px}
+.list input:checked + span{color:var(--muted);text-decoration:line-through}
+.list span small{display:block;color:var(--muted);font-size:13px}
+
+/* ===== Praktické info ===== */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.info .ic{font-size:28px}
+.info h4{margin:8px 0 4px;font-size:17px}
+.info p{margin:0;color:var(--muted);font-size:14px}
+
+/* ===== Patička ===== */
+footer{padding:80px 0 50px;text-align:center}
+footer .love{font-family:var(--serif);font-size:clamp(28px,5vw,40px);margin:0 0 8px}
+footer p{color:var(--muted);margin:4px 0}
+footer .cred{font-size:12px;margin-top:26px;opacity:.7}
+
+/* ===== Lightbox ===== */
+#lb{position:fixed;inset:0;z-index:90;background:rgba(4,8,15,.92);display:none;place-items:center;padding:20px;cursor:zoom-out}
+#lb.show{display:grid}
+#lb img{max-height:80svh;border-radius:12px;box-shadow:var(--shadow)}
+#lb p{text-align:center;margin:12px 0 0;font-weight:600}
+
+/* ===== Animace při scrollu ===== */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+
+/* ===== Mobil ===== */
+@media (max-width:860px){
+  .planner{grid-template-columns:1fr}
+  .mapbox{position:relative;top:0;height:46svh;min-height:300px;order:-1}
+  .stay{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  section{padding-top:56px}
+  .stop{grid-template-columns:92px 1fr;gap:12px}
+  .stop .ph{min-height:100px}
+  .digits input{width:56px;height:70px;font-size:34px}
+  .count div{min-width:0;flex:1}
+  .facts{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ===== Zámek ===== -->
+<div id="gate" role="dialog" aria-label="Zadej kód">
+  <div class="gate-sky" id="sky"></div>
+  <svg class="gate-city" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#081222" d="M0 300V210h40v-30h30v50h25v-90h40v90h20v-60h35v-40h10v40h25v100h30v-150h12l8-40 8 40h12v150h25v-70h45v70h20v-120h30v-30h20v30h15v120h30V150h20v-20h40v20h20v150h25v-90h35v-50h10v-30h6v-25h4v25h6v30h10v50h35v90h30v-130h50v130h20v-60h30v-50h40v110h25v-170h14l6-30 6 30h14v170h30v-80h45v80h30v-120h40v120h25v-60h45v60h30V300z"/>
+  </svg>
+  <div class="gate-box">
+    <div class="gate-brand"><b>✈</b> MICHAL AIRLINES</div>
+    <div class="gate-lock" id="lockIcon">🔒</div>
+    <h1>Pro Karolínu</h1>
+    <p>Zadej kód z krabičky.</p>
+    <form class="digits" id="digits" autocomplete="off">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="1. číslice">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="2. číslice">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="3. číslice">
+      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="4. číslice">
+    </form>
+    <div class="gate-msg" id="gateMsg">&nbsp;</div>
+  </div>
+</div>
+
+<!-- ===== Obsah ===== -->
+<header class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="wrap" style="width:100%">
+    <div class="eyebrow">10.–17. srpna 2027 · Karolína &amp; Michal</div>
+    <h1>New York,<br><em>jedeme!</em></h1>
+    <p class="sub">7 nocí v New Yorku, 1 noc v Berlíně a spousta věcí, které spolu zažijeme. ❤</p>
+    <div class="count" id="count">
+      <div><b id="cD">–</b><span>dní</span></div>
+      <div><b id="cH">–</b><span>hodin</span></div>
+      <div><b id="cM">–</b><span>minut</span></div>
+      <div><b id="cS">–</b><span>sekund</span></div>
+    </div>
+    <div class="count-note" id="countNote">do odletu z Prahy · 10. 8. 2027 v 11:50</div>
+  </div>
+</header>
+
+<nav aria-label="Sekce">
+  <div class="wrap">
+    <a href="#cesta">✈ Cesta</a>
+    <a href="#plan">🗺 Plán po dnech</a>
+    <a href="#rozpocet">💰 Rozpočet</a>
+    <a href="#mista">📸 Místa</a>
+    <a href="#bydleni">🏠 Bydlení</a>
+    <a href="#seznam">🍕 Ochutnat a zažít</a>
+    <a href="#info">💡 Užitečné</a>
+  </div>
+</nav>
+
+<main>
+  <section id="cesta">
+    <div class="wrap">
+      <div class="eyebrow">Jak se tam dostaneme</div>
+      <h2>Cesta</h2>
+      <p class="lead">Letíme s Aer Lingus a tam i zpátky přestupujeme v Dublinu. Domů to vezmeme oklikou přes Berlín.</p>
+      <div class="legs">
+        <div class="leg rv">
+          <div class="when">Úterý 10. srpna 2027</div>
+          <div class="rt"><b>PRG</b><div class="ln"></div><b>JFK</b></div>
+          <div class="tm"><span>Odlet 11:50</span><span>Přílet 19:15 (místního času)</span></div>
+          <div class="via">Přestup v Dublinu · 23 kg kufr + příruční zavazadlo</div>
+        </div>
+        <div class="leg ret rv">
+          <div class="when">Úterý 17. srpna 2027</div>
+          <div class="rt"><b>JFK</b><div class="ln"></div><b>BER</b></div>
+          <div class="tm"><span>Odlet 16:45</span><span>Přílet 10:05 (+1 den)</span></div>
+          <div class="via">Noční let s přestupem v Dublinu</div>
+        </div>
+        <div class="leg bus rv">
+          <div class="when">Čtvrtek 19. srpna 2027</div>
+          <div class="rt"><b>BER</b><div class="ln"></div><b>OVA</b></div>
+          <div class="tm"><span>Berlín</span><span>Ostrava</span></div>
+          <div class="via">Flixbusem domů, po jedné noci v Berlíně</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="wrap">
+      <div class="eyebrow">Den po dni</div>
+      <h2>Plán po dnech</h2>
+      <p class="lead">Klikni na den a pak na místo, mapa tě tam přenese. Plán není na minuty, jen abychom věděli, kam se který den vydat.</p>
+      <div class="days" id="days" role="tablist"></div>
+      <div class="planner">
+        <div id="dayPanel"></div>
+        <div class="mapbox"><div id="map" aria-label="Mapa"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rozpocet">
+    <div class="wrap">
+      <div class="eyebrow">Ať to nebolí</div>
+      <h2>Kolik nás to bude stát</h2>
+      <p class="lead">Většina míst v plánu je zdarma. Placené vstupy jsme vybrali jen ty nejlepší. Ceny jsou orientační za osobu, před cestou je ještě ověříme.</p>
+      <div class="budget rv">
+        <div class="bcol">
+          <h3>V plánu</h3>
+          <div class="brow"><span>🦁 Central Park Zoo</span><b>~20 $</b></div>
+          <div class="brow"><span>🦖 Přírodovědné muzeum</span><b>~30 $</b></div>
+          <div class="brow"><span>🏙 Empire State Building</span><b>~45 $</b></div>
+          <div class="brow"><span>🚡 Lanovka na Roosevelt Island</span><b>~3 $</b></div>
+          <div class="brow"><span>🚇 Metro na celý týden (strop)</span><b>~35 $</b></div>
+          <div class="brow sum"><span>Celkem na osobu</span><b>~135 $</b></div>
+        </div>
+        <div class="bcol">
+          <h3>Když zbude</h3>
+          <div class="brow"><span>🗽 Trajekt na Liberty Island</span><b>~25 $</b></div>
+          <div class="brow"><span>🌆 Top of the Rock</span><b>~40 $</b></div>
+          <div class="brow"><span>🖼 Metropolitan Museum</span><b>~30 $</b></div>
+          <div class="brow"><span>⚾ Zápas Yankees</span><b>od ~20 $</b></div>
+          <div class="brow"><span>🎭 Broadway (TKTS v den představení)</span><b>od ~80 $</b></div>
+        </div>
+      </div>
+      <p class="small-note" style="margin-top:12px">Zdarma: Staten Island Ferry, Brooklynský most, Central Park, High Line, Památník 9/11, Times Square, Grand Central, všechna filmová místa zvenku.</p>
+    </div>
+  </section>
+
+  <section id="mista">
+    <div class="wrap">
+      <div class="eyebrow">Na co se těšit</div>
+      <h2>Místa, která uvidíme</h2>
+      <p class="lead">Malá ochutnávka. Fotky si pak uděláme vlastní. 📸</p>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+  <section id="bydleni">
+    <div class="wrap">
+      <div class="eyebrow">Kde budeme spát</div>
+      <h2>Bydlení: vyber ty ❤</h2>
+      <p class="lead">Zamluvil jsem tři možnosti a všechny jdou zatím zdarma zrušit. Projdi si je, klikni na „Tady chci bydlet“ a pak to spolu potvrdíme. Plán i mapa se podle tvé volby přizpůsobí.</p>
+      <div id="staysMap" class="stays-map" aria-label="Mapa ubytování"></div>
+      <div class="stays" id="stays"></div>
+      <div class="stay">
+        <div class="stay-card rv">
+          <img src="img/brandenburg.jpg" alt="Braniborská brána" loading="lazy">
+          <div class="in">
+            <div class="eyebrow">18.–19. 8. · 1 noc</div>
+            <h3>Berlín 🐻</h3>
+            <p style="color:var(--muted);margin:0">Po nočním letu se vyspíme v hotelu u letiště BER. Odpoledne se projdeme po Berlíně a další den jedeme domů.</p>
+            <div class="facts">
+              <div class="fact"><small>Přílet</small><b>10:05</b></div>
+              <div class="fact"><small>Domů</small><b>Flixbus</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="seznam">
+    <div class="wrap">
+      <div class="eyebrow">Bucket list</div>
+      <h2>Ochutnat a zažít</h2>
+      <p class="lead">Odškrtávej, co už máme za sebou. Telefon si to zapamatuje.</p>
+      <div class="lists">
+        <div class="list rv" data-list="eat">
+          <h3>🍕 Ochutnat</h3><div class="prog"></div><div class="bar"><i></i></div><div class="items"></div>
+        </div>
+        <div class="list rv" data-list="do">
+          <h3>🌆 Zažít</h3><div class="prog"></div><div class="bar"><i></i></div><div class="items"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="info">
+    <div class="wrap">
+      <div class="eyebrow">Ať nás nic nepřekvapí</div>
+      <h2>Užitečné</h2>
+      <div class="info">
+        <div class="rv"><div class="ic">🛂</div><h4>ESTA</h4><p>Elektronické povolení ke vstupu do USA, 40 USD na osobu. Vyřídíme ho až s novým pasem, a to jen na oficiálním webu esta.cbp.dhs.gov.</p></div>
+        <div class="rv"><div class="ic">🚇</div><h4>Metro</h4><p>Jízdenka není potřeba, stačí přiložit kartu nebo mobil (OMNY). Po 12 jízdách za týden je zbytek zdarma. Cestu od ubytování na první zastávku dne a večer zpátky si vždy najdeme v Google Maps, metro o víkendu a v noci často mění trasy.</p></div>
+        <div class="rv"><div class="ic">💵</div><h4>Spropitné a daně</h4><p>V restauraci se dává 18–20 %. K cenám se u pokladny ještě připočítává daň (~9 %).</p></div>
+        <div class="rv"><div class="ic">🌡</div><h4>Počasí v srpnu</h4><p>Kolem 28–30 °C a vlhko. Uvnitř ale všude jede klimatizace, takže se hodí lehká mikina.</p></div>
+        <div class="rv"><div class="ic">🔌</div><h4>Zásuvky</h4><p>Americké (typ A/B, 120 V), potřebujeme adaptér. Nabíječky na mobil zvládnou i tamní napětí.</p></div>
+        <div class="rv"><div class="ic">🕐</div><h4>Časový posun</h4><p>New York je o 6 hodin pozadu. Když je u nás poledne, tam je teprve 6 ráno.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="love">Veselé Vánoce, Karolíno ❤</p>
+    <p>Tohle bude naše nejlepší léto. Michal</p>
+    <p class="cred">Fotky míst: Wikimedia Commons (svobodné licence) · Mapa: © Esri</p>
+  </div>
+</footer>
+
+<div id="lb" role="dialog" aria-label="Fotka"><div><img alt=""><p></p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ===== Data: plán po dnech =====
+// Ubytování: tři zrušitelné rezervace, Karolína si vybere (volba se ukládá v prohlížeči)
+// Bez cen a rezervačních kódů, web je veřejný
+const STAYS = [
+  { id:'sunday', name:'Sunday Hotel', area:'Financial District, Manhattan', img:'liberty', ll:[40.7058,-74.0156],
+    url:'https://www.booking.com/hotel/us/sunday-and-residences-formerly-sonder-battery-park-financial-district.cs.html', site:'Booking',
+    desc:'Hotelový apartmán na samé špičce Manhattanu. Pár kroků je Battery Park, trajekt kolem Sochy Svobody a Wall Street.',
+    facts:[['Pokoj','39 m², queen postel + gauč'],['Kuchyň','ano, i myčka a pračka'],['Check-in / out','16:00 / 11:00'],['Metro','R/W, 1 a 4/5 hned u hotelu']],
+    plus:['Nejlepší poloha, do Midtownu ~20 min metrem','Vlastní kuchyňka, můžeme si i vařit','Sezónní venkovní bazén'],
+    minus:['Hotel nedávno změnil provozovatele, recenze jsou zatím smíšené','Vratná kauce 100 $ při příjezdu'] },
+  { id:'highbridge', name:'Highbridge Hotel', area:'Highbridge, Bronx', img:'joker', ll:[40.8373,-73.9227],
+    url:'https://www.booking.com/hotel/us/highbridge.cs.html', site:'Booking',
+    desc:'Menší hotel v Bronxu se snídaní. Za rohem jsou schody z filmu Joker a kousek dál Yankee Stadium.',
+    facts:[['Pokoj','queen postel, vlastní koupelna'],['Snídaně','v ceně'],['Metro','4 a B/D, 167 St'],['Do Midtownu','~30 min']],
+    plus:['Nejlepší recenze ze všech tří','Snídaně každé ráno','Schody z Jokera a Yankees za rohem'],
+    minus:['Bez kuchyně','Na jih Manhattanu je to ~45 min','Vratná kauce 100 $'] },
+  { id:'airbnb', name:'Airbnb v Ridgewoodu', area:'Ridgewood, Queens', img:'ridgewood', ll:[40.70417,-73.88415],
+    url:'https://www.airbnb.cz/rooms/54352197', site:'Airbnb',
+    desc:'Útulný pokoj s vlastní koupelnou a klimatizací v domě u hostitelů, v klidné čtvrti, kde žijí normální Newyorčané.',
+    facts:[['Hodnocení','4,97 ★ (200+ hostů)'],['Koupelna','vlastní'],['Check-in / out','16:00 / 10:00'],['Metro','M, Fresh Pond Rd (~15 min)']],
+    plus:['Skvělé recenze a ověřená hostitelka','Klidná, „opravdová“ newyorská čtvrť'],
+    minus:['Na Manhattan ~40 min a k metru 15 min pěšky','Bydlíme v cizím domě, ne v hotelu'] },
+];
+const pickedId = () => store.get('ny-stay');
+const pickedStay = () => STAYS.find(s => s.id === pickedId());
+// HOME je sdílené pole, při změně volby se přepíše na místě (zastávky na něj odkazují)
+const HOME = [...STAYS[0].ll];
+// Každá zastávka: čas, název, popis, fotka (img/…), souřadnice [lat, lon], případně emoji místo fotky
+const DAYS = [
+  { date:'Út 10. 8.', short:'Den 1', color:'#f2b705', title:'Letíme! ✈', intro:'Ráno odlétáme z Prahy, přestoupíme v Dublinu a večer přistaneme v New Yorku.',
+    tip:'<b>Tip:</b> Na palubě se zkusíme vyspat jen trochu, ať večer v New Yorku normálně usneme.',
+    stops:[
+      {t:'11:50', n:'Odlet z Prahy', d:'Letiště Václava Havla, terminál 1.', e:'🛫', ll:[50.1008,14.26]},
+      {t:'odpoledne', n:'Přestup v Dublinu', d:'V Dublinu projdeme rovnou i americkou pasovou kontrolou, takže v New Yorku už jen vyzvedneme kufry.', e:'☘', ll:[53.4264,-6.2499]},
+      {t:'19:15', n:'Přistání na JFK', d:'Vyzvedneme kufry a hurá do města.', img:'jfk', ll:[40.6413,-73.7781]},
+      {t:'večer', n:'Naše ubytování', d:'Hodíme kufry dolů a dáme si první newyorskou pizzu z nejbližší pizzerie.', e:'🏠', ll:HOME,
+        go:'Uber/taxi s kufry ~45–60 min (~70 $), nebo AirTrain a metro (~1 h 15 min, ~12 $)'},
+    ]},
+  { date:'St 11. 8.', short:'Den 2', color:'#e0364b', title:'Socha Svobody a Brooklyn Bridge', intro:'Dolní Manhattan: tady New York začal. Ráno kolem Sochy Svobody, odpoledne přístav a večer pěšky přes Brooklynský most.',
+    tip:'<b>Šetříme:</b> Staten Island Ferry je zdarma a pluje těsně kolem Sochy Svobody. Kdybychom chtěli až na ostrov, trajekt stojí ~25 $ a rezervuje se předem.',
+    stops:[
+      {t:'9:00', n:'Staten Island Ferry', d:'Oranžový trajekt kolem Sochy Svobody a zpátky s výhledem na mrakodrapy. Tam i zpět asi hodina.', img:'ferry', c:'zdarma', f:'Pracující dívka', ll:[40.7014,-74.0132],
+        go:'Metro do South Ferry (1) nebo Whitehall St (R/W), terminál je hned vedle'},
+      {t:'10:15', n:'Battery Park', d:'Park na špičce Manhattanu, pevnost Castle Clinton a výhled na Sochu Svobody.', e:'🌳', c:'zdarma', ll:[40.7033,-74.0170], go:'pěšky 3 min'},
+      {t:'11:00', n:'Wall Street a Charging Bull', d:'Bronzový býk, burza a mrakodrapy finanční čtvrti.', img:'bull', c:'zdarma', ll:[40.7056,-74.0134], go:'pěšky 5 min'},
+      {t:'12:00', n:'Oběd na Stone Street', d:'Dlážděná ulička s hospůdkami, nejstarší kus New Yorku.', e:'🍔', c:'~15 $', ll:[40.7043,-74.0105], go:'pěšky 5 min'},
+      {t:'13:00', n:'Památník 9/11', d:'Dvě obří tiché fontány v místech, kde stála dvojčata.', img:'memorial', c:'zdarma', ll:[40.7116,-74.0132], go:'pěšky 12 min'},
+      {t:'14:00', n:'One World Trade Center a Oculus', d:'Nejvyšší budova Ameriky a vedle bílý „skelet“ nádraží Oculus. Na vyhlídku nahoru nepůjdeme, tu si necháme na Empire State.', img:'wtc', c:'zdarma', ll:[40.7127,-74.0134], go:'pěšky 2 min'},
+      {t:'15:30', n:'South Street Seaport a Pier 17', d:'Staré plachetnice, dlážděné uličky a terasa s výhledem na Brooklynský most.', e:'⚓', c:'zdarma', ll:[40.7060,-74.0018], go:'pěšky 15 min'},
+      {t:'18:00', n:'Brooklynský most', d:'Projdeme ho pěšky z Manhattanu do Brooklynu, asi 40 minut i s focením.', img:'bridge', c:'zdarma', ll:[40.7061,-73.9969], go:'pěšky 12 min k nástupu u City Hall'},
+      {t:'19:00', n:'Brooklyn Bridge Park a Jane’s Carousel', d:'Historický kolotoč ve skleněném pavilonu přímo pod mostem.', e:'🎠', c:'zdarma (kolotoč ~3 $)', ll:[40.7046,-73.9915], go:'pěšky 5 min z konce mostu'},
+      {t:'19:45', n:'DUMBO při západu slunce', d:'Slavný pohled na Manhattan Bridge z Washington Street a pak skyline z pláže Pebble Beach.', img:'dumbo', c:'zdarma', f:'Tenkrát v Americe', ll:[40.7033,-73.9894], go:'pěšky 3 min'},
+    ]},
+  { date:'Čt 12. 8.', short:'Den 3', color:'#4fa3ff', title:'Midtown jako z filmu', intro:'Tiffany, knihovna a nádraží: místa, která známe z filmů. Odpoledne lanovkou nad řekou a večer světla Times Square.',
+    tip:'<b>Filmový tip:</b> k Tiffanymu si vezmeme croissant a kafe, přesně jako Audrey Hepburn. 🥐 Vyhlídka Top of the Rock (~40 $) je volitelná.',
+    stops:[
+      {t:'9:15', n:'Tiffany & Co. na Páté avenue', d:'Snídaně před výlohou, jak jinak.', img:'tiffany', c:'zdarma', f:'Snídaně u Tiffanyho', ll:[40.7626,-73.9737],
+        go:'Metro do 5 Av/59 St (N/R/W) nebo 5 Av/53 St (E/M)'},
+      {t:'10:00', n:'Katedrála sv. Patrika', d:'Gotická katedrála na Páté avenue.', img:'patrick', c:'zdarma', ll:[40.7585,-73.9760], go:'pěšky 7 min'},
+      {t:'10:30', n:'Rockefeller Center', d:'Náměstí s vlajkami a zlatým Prométheem, v zimě s kluzištěm a stromem.', img:'rockefeller', c:'zdarma', f:'Sám doma 2', ll:[40.7593,-73.9794], go:'pěšky 3 min'},
+      {t:'12:00', n:'New York Public Library a Bryant Park', d:'Kamenní lvi, nádherná čítárna a pak oběd na trávě v parku.', img:'library', c:'zdarma', f:'Krotitelé duchů · Den poté', ll:[40.7532,-73.9822], go:'pěšky 10 min'},
+      {t:'13:30', n:'Grand Central Terminal', d:'Hvězdný strop, zlaté hodiny a šeptací galerie.', img:'grandcentral', c:'zdarma', f:'Madagaskar · Muži v černém', ll:[40.7527,-73.9772], go:'pěšky 7 min'},
+      {t:'14:15', n:'Chrysler Building', d:'Nejkrásnější art deco mrakodrap. Nejlepší pohled je z rohu Lexington Av a 42. ulice.', e:'🏙', c:'zdarma', ll:[40.7516,-73.9755], go:'pěšky 3 min'},
+      {t:'15:30', n:'Lanovka na Roosevelt Island', d:'Kabinka nad East River s výhledem na Manhattan. Na ostrově se projdeme po nábřeží.', img:'tram', c:'~3 $', f:'Spider-Man', ll:[40.7612,-73.9644], go:'metro 4/5/6 z Grand Central → 59 St, pak 5 min pěšky'},
+      {t:'19:00', n:'Večeře v Hell’s Kitchen', d:'Ulice plné levných restaurací z celého světa, kousek od Times Square.', e:'🍜', c:'~20 $', ll:[40.7638,-73.9918], go:'F z Roosevelt Island → 47–50 Sts, pak 12 min pěšky'},
+      {t:'20:30', n:'Times Square', d:'Večer, kdy všechny obrazovky svítí naplno.', img:'times', c:'zdarma', ll:[40.7580,-73.9855], go:'pěšky 10 min'},
+    ]},
+  { date:'Pá 13. 8.', short:'Den 4', color:'#3ecf8e', title:'Central Park, zoo a Noc v muzeu', intro:'Celý den v Central Parku: zoo z Madagaskaru, piknik a odpoledne dinosauři z Noci v muzeu.',
+    tip:'<b>Alternativa:</b> místo přírodovědného muzea můžeme jít do Metropolitan Museum of Art (~30 $) na egyptský chrám a Van Gogha.',
+    stops:[
+      {t:'9:30', n:'Plaza Hotel', d:'Hotel, kde se Kevin ubytoval na tátovu kreditku. Vedle začíná Central Park.', img:'plaza', c:'zdarma', f:'Sám doma 2', ll:[40.7645,-73.9744],
+        go:'Metro do 5 Av/59 St (N/R/W), Plaza je hned u výstupu'},
+      {t:'9:45', n:'Apple Fifth Avenue', d:'Skleněná kostka přes ulici od Plaza Hotelu, pod ní podzemní obchod.', e:'🍎', c:'zdarma', ll:[40.7637,-73.9727], go:'přes ulici'},
+      {t:'10:00', n:'Central Park Zoo', d:'Lachtani, tučňáci a sněžní leopardi. Malá zoo přímo uprostřed města.', img:'zoo', c:'~20 $', f:'Madagaskar', ll:[40.7678,-73.9718], go:'pěšky 5 min'},
+      {t:'11:45', n:'Bethesda Terrace a fontána', d:'Nejkrásnější místo parku, známé z mnoha filmů.', img:'bethesda', c:'zdarma', f:'Kouzelná romance', ll:[40.7741,-73.9711], go:'pěšky 12 min přes The Mall'},
+      {t:'12:15', n:'Bow Bridge', d:'Romantický litinový most přes jezero. Povinná společná fotka.', img:'bow', c:'zdarma', ll:[40.7757,-73.9718], go:'pěšky 3 min'},
+      {t:'12:45', n:'Piknik a Strawberry Fields', d:'Deka a bagely na trávě, pak mozaika „Imagine“ na památku Johna Lennona.', img:'strawberry', c:'zdarma', ll:[40.7756,-73.9750], go:'pěšky 8 min'},
+      {t:'14:00', n:'Americké přírodovědné muzeum', d:'Tyranosaurus, obří modrá velryba a planetárium. Tady ožívají exponáty.', img:'amnh', c:'~30 $', f:'Noc v muzeu', ll:[40.7813,-73.9740], go:'pěšky 10 min po Central Park West'},
+      {t:'17:45', n:'Levain Bakery', d:'Obří čokoládová sušenka, prý nejlepší v New Yorku. Pak procházka po Upper West Side.', e:'🍪', c:'~6 $', ll:[40.7800,-73.9800], go:'pěšky 8 min'},
+    ]},
+  { date:'So 14. 8.', short:'Den 5', color:'#b98cff', title:'High Line, Přátelé a Carrie', intro:'Park na staré železnici, tržnice plná jídla a odpoledne filmová procházka po Greenwich Village.',
+    tip:'<b>Sladká zastávka:</b> kousek od schodů Carrie je Magnolia Bakery (~5 $).',
+    stops:[
+      {t:'10:00', n:'Hudson Yards a Vessel', d:'Nová čtvrť a „včelí plástev“ ze schodů.', img:'vessel', c:'zdarma zvenku', ll:[40.7538,-74.0022],
+        go:'Metro do 34 St–Hudson Yards (7), nebo 34 St–Penn Station (A/C/E) a 10 min pěšky'},
+      {t:'10:30', n:'High Line', d:'Procházka parkem na staré nadzemní dráze, 9 metrů nad ulicí. Půjdeme celou trasu na jih.', img:'highline', c:'zdarma', ll:[40.7480,-74.0048], go:'schody přímo u Vessel'},
+      {t:'12:30', n:'Chelsea Market', d:'Oběd v hale plné jídla: tacos, lobster rolls, dezerty.', img:'chelsea', c:'~15 $', ll:[40.7424,-74.0061], go:'sejdeme z High Line u 16. ulice'},
+      {t:'14:00', n:'Little Island', d:'Park na „tulipánech“ nad řekou Hudson.', img:'littleisland', c:'zdarma', ll:[40.7420,-74.0103], go:'pěšky 5 min'},
+      {t:'15:00', n:'Schody Carrie Bradshaw', d:'66 Perry Street. Fotka ano, sezení na schodech ne, tady pořád někdo bydlí.', img:'carrie', c:'zdarma', f:'Sex ve městě', ll:[40.7355,-74.0042], go:'pěšky 12 min'},
+      {t:'15:30', n:'Dům z Přátel', d:'Roh Bedford a Grove Street, kde „bydleli“ Monica, Rachel, Joey a Chandler.', img:'friends', c:'zdarma', f:'Přátelé', ll:[40.7324,-74.0053], go:'pěšky 5 min'},
+      {t:'16:00', n:'Stonewall Inn', d:'Bar, kde v roce 1969 začalo hnutí za práva gayů. Dnes národní památka.', e:'🌈', c:'zdarma', ll:[40.7338,-74.0021], go:'pěšky 5 min'},
+      {t:'17:00', n:'Washington Square Park', d:'Oblouk, pouliční muzikanti a pravá newyorská atmosféra.', img:'washington', c:'zdarma', ll:[40.7308,-73.9973], go:'pěšky 8 min'},
+      {t:'18:30', n:'Joe’s Pizza', d:'Nejslavnější newyorský „slice“ za pár dolarů, jíst se má přeložený napůl.', e:'🍕', c:'~5 $', ll:[40.7305,-74.0021], go:'pěšky 7 min'},
+    ]},
+  { date:'Ne 15. 8.', short:'Den 6', color:'#ff8a3d', title:'Brooklyn a pláž', intro:'Hipsterský Williamsburg a odpoledne metrem až k moři na Coney Island. Den na zpomalení.',
+    tip:'<b>Tip:</b> na Coney Island musíme ochutnat hot dog u Nathan\'s a svézt se na dřevěné horské dráze Cyclone (~12 $). Pokud budou hrát doma Brooklyn Cyclones, lístek na baseball u pláže stojí kolem 20 $.',
+    stops:[
+      {t:'10:00', n:'Williamsburg', d:'Kavárny, vintage obchody na Bedford Avenue, street art a brunch.', img:'williamsburg', c:'zdarma', ll:[40.7142,-73.9614],
+        go:'Metro do Bedford Av (L) nebo Marcy Av (J/M)'},
+      {t:'12:00', n:'Domino Park', d:'Park u řeky s výhledem na Manhattan a Williamsburg Bridge.', img:'domino', c:'zdarma', ll:[40.7150,-73.9678], go:'pěšky 10 min'},
+      {t:'14:30', n:'Nathan’s Famous', d:'Původní stánek s hot dogy z roku 1916.', e:'🌭', c:'~8 $', ll:[40.5754,-73.9813],
+        go:'M z Marcy Av → Delancey St–Essex St, přestup F → Coney Island–Stillwell Av (~1 h 10 min)'},
+      {t:'15:00', n:'Luna Park a Cyclone', d:'Lunapark u moře a stoletá dřevěná horská dráha.', e:'🎢', c:'Cyclone ~12 $', ll:[40.5745,-73.9786], go:'pěšky 3 min'},
+      {t:'16:00', n:'Pláž a promenáda Coney Island', d:'Koupání v Atlantiku, dřevěná promenáda a západ slunce nad mořem.', img:'coney', c:'zdarma', ll:[40.5730,-73.9830], go:'pěšky 2 min'},
+    ]},
+  { date:'Po 16. 8.', short:'Den 7', color:'#ff5fa2', title:'Krotitelé duchů, Harry a Sally a King Kong', intro:'Filmový den v downtownu: SoHo, hasičárna Krotitelů, nejslavnější sendvič v historii filmu a večer New York z 86. patra.',
+    tip:'<b>Alternativa na večer:</b> pokud budou Yankees hrát doma, můžeme jít na baseball (B/D → 161 St) a cestou se zastavit na schodech z Jokera. Kšiltovku už máš. 🧢',
+    stops:[
+      {t:'10:00', n:'SoHo', d:'Litinové fasády, požární schodiště a obchody.', img:'soho', c:'zdarma', ll:[40.7233,-74.0030],
+        go:'Metro do Prince St (R/W) nebo Spring St (C/E)'},
+      {t:'11:00', n:'Hasičárna Krotitelů duchů', d:'Hook & Ladder 8 v Tribece. Logo s duchem visí na fasádě dodnes.', img:'ghost', c:'zdarma', f:'Krotitelé duchů', ll:[40.7197,-74.0066], go:'pěšky 12 min'},
+      {t:'12:00', n:'Chinatown', d:'Dumplings za pár dolarů a pestré trhy.', img:'chinatown', c:'~10 $', ll:[40.7158,-73.9970], go:'pěšky 15 min'},
+      {t:'13:00', n:'Little Italy', d:'Cannoli a espresso na Mulberry Street.', img:'littleitaly', c:'~5 $', ll:[40.7191,-73.9973], go:'pěšky 5 min'},
+      {t:'14:00', n:'Katz\'s Delicatessen', d:'Obří pastrami sendvič. Jeden stačí pro oba. „Dám si to, co ona.“ 😄', img:'katz', c:'~30 $ na dva', f:'Když Harry potkal Sally', ll:[40.7223,-73.9874], go:'pěšky 15 min'},
+      {t:'16:00', n:'Flatiron Building', d:'Budova ve tvaru žehličky. Ve Spider-Manovi tu sídlil Daily Bugle. Vedle Madison Square Park.', img:'flatiron', c:'zdarma', f:'Spider-Man', ll:[40.7411,-73.9897], go:'F z 2 Av → 23 St (~15 min)'},
+      {t:'17:30', n:'Macy’s na Herald Square', d:'Největší obchodní dům v Americe, ještě s dřevěnými eskalátory.', e:'🛍', c:'zdarma', f:'Zázrak na 34. ulici', ll:[40.7509,-73.9890], go:'pěšky 15 min po Broadwayi'},
+      {t:'18:30', n:'Večeře v Koreatownu', d:'Korejské grilování nebo polévky na 32. ulici.', e:'🍲', c:'~20 $', ll:[40.7477,-73.9867], go:'pěšky 5 min'},
+      {t:'20:30', n:'Empire State Building', d:'Naše jediná placená vyhlídka: 86. patro, když se rozsvítí celé město.', img:'empire', c:'~45 $', f:'King Kong · Samotář v Seattlu', ll:[40.7484,-73.9857], go:'pěšky 3 min'},
+      {t:'alternativa', n:'Schody z Jokera', d:'Schody v Bronxu, kde tančil Joaquin Phoenix. 10 minut od Yankee Stadium.', img:'joker', c:'zdarma', f:'Joker', ll:[40.8359,-73.9239], go:'B/D → 167 St'},
+      {t:'alternativa', n:'Yankee Stadium', d:'Baseball: hot dog, pivo a „Take Me Out to the Ball Game“.', img:'yankee', c:'od ~20 $', ll:[40.8296,-73.9262], go:'B/D → 161 St–Yankee Stadium'},
+    ]},
+  { date:'Út 17. 8.', short:'Den 8', color:'#f2b705', title:'Sbohem, New Yorku', intro:'Poslední bagel, sbalit kufry a odpoledne odlet.',
+    tip:'<b>Nezapomenout:</b> check-out je podle ubytování do 10 nebo 11 hodin. Na letišti chceme být nejpozději ve 13:45. Kdyby nám kufry pohlídali na recepci nebo hostitel, stihneme ještě dopoledne Gantry Plaza v Queensu s výhledem na Manhattan.',
+    stops:[
+      {t:'9:30', n:'Check-out', d:'Sbalit, odevzdat klíče a jít.', e:'🧳', ll:HOME},
+      {t:'10:00', n:'Poslední bagel', d:'Snídaně v kavárně kousek od ubytování a rozloučení s naší čtvrtí.', e:'🥯', c:'~10 $', ll:HOME, go:'pěšky pár minut'},
+      {t:'16:45', n:'Odlet z JFK', d:'Přes noc letíme přes Dublin do Berlína.', img:'jfk', ll:[40.6413,-73.7781],
+        go:'Ve 12:00: Uber ~45–60 min (~70 $), nebo metro na AirTrain (~1 h 15 min, ~12 $)'},
+    ]},
+  { date:'St 18. 8.', short:'Den 9', color:'#9ad0ff', title:'Bonus: Berlín 🐻', intro:'Ráno přistaneme v Berlíně. Po krátkém odpočinku vyrazíme na největší berlínské památky.',
+    tip:'<b>Tip:</b> Na kopuli Reichstagu je vstup zdarma, ale je potřeba se předem online zaregistrovat.',
+    stops:[
+      {t:'10:05', n:'Přílet na letiště BER', d:'Hotel u letiště, kufry dolů a sprcha.', img:'ber', ll:[52.3667,13.5033]},
+      {t:'14:00', n:'Braniborská brána', d:'Symbol Berlína i sjednoceného Německa.', img:'brandenburg', ll:[52.5163,13.3777]},
+      {t:'14:30', n:'Reichstag', d:'Skleněná kopule s výhledem na město.', img:'reichstag', ll:[52.5186,13.3761]},
+      {t:'15:30', n:'Památník holocaustu', d:'Pole 2 711 betonových bloků.', img:'holocaust', ll:[52.5139,13.3787]},
+      {t:'16:30', n:'Muzejní ostrov', d:'Katedrála, muzea a procházka podél Sprévy.', img:'museuminsel', ll:[52.5214,13.3969]},
+      {t:'17:30', n:'Alexanderplatz a Fernsehturm', d:'Televizní věž, která je vidět z celého Berlína.', img:'fernseh', ll:[52.5208,13.4094]},
+      {t:'19:00', n:'East Side Gallery', d:'Nejdelší zachovaný kus Berlínské zdi, pomalovaný graffiti.', img:'eastside', ll:[52.5050,13.4397]},
+    ]},
+  { date:'Čt 19. 8.', short:'Den 10', color:'#3ecf8e', title:'Domů 🏡', intro:'Flixbusem z Berlína do Ostravy. Plní zážitků, unavení a šťastní.',
+    tip:'<b>A pak?</b> Vybereme nejhezčí fotky a začneme plánovat další cestu. 😉',
+    stops:[
+      {t:'ráno', n:'Berlín Südkreuz', d:'Odjezd Flixbusu.', e:'🚌', ll:[52.4753,13.3654]},
+      {t:'večer', n:'Ostrava', d:'Doma!', e:'🏡', ll:[49.8347,18.2820]},
+    ]},
+];
+
+// Seznamy k odškrtávání
+const LISTS = {
+  eat:[
+    ['Pizza slice','Pravý newyorský trojúhelník, přeložený napůl'],
+    ['Bagel s krémovým sýrem','Ideálně k snídani, s lososem'],
+    ['New York cheesecake','Hustý, krémový, nejlepší na světě'],
+    ['Hot dog ze stánku','Klasika na ulici, nebo u Nathan\'s'],
+    ['Pastrami sendvič v Katz\'s Deli','Obří sendvič ze slavné scény z filmu'],
+    ['Cookie z Levain Bakery','Sušenka velká jako pěst'],
+    ['Dumplings v Chinatownu','Za pár dolarů a výborné'],
+    ['Cannoli v Little Italy','Sicilský dezert na Mulberry Street'],
+    ['Burger v Shake Shacku','Původní stánek je v Madison Square Parku'],
+    ['Preclík ze stánku','Teplý, s hořčicí'],
+  ],
+  do:[
+    ['Projít Brooklynský most','Ideálně při západu slunce'],
+    ['Svézt se trajektem kolem Sochy Svobody','Zdarma oranžovým trajektem na Staten Island'],
+    ['Výhled z mrakodrapu','Top of the Rock nebo Empire State'],
+    ['Piknik v Central Parku','A společná fotka na Bow Bridge'],
+    ['Times Square v noci','Když všechno svítí'],
+    ['Broadwayský muzikál','Levnější lístky v den představení u TKTS'],
+    ['Zápas Yankees','Pokud budou hrát doma'],
+    ['Horská dráha Cyclone','Na Coney Island'],
+    ['Žluté taxi','Aspoň jedna jízda 🚕'],
+    ['Západ slunce nad Manhattanem','Z Brooklynu nebo z Queensu'],
+  ]
+};
+
+// Galerie: výběr fotek
+const GALLERY = [
+  ['liberty','Socha Svobody','Den 2'],['bridge','Brooklynský most','Den 2'],['times','Times Square','Den 3'],
+  ['bow','Bow Bridge, Central Park','Den 4'],['empire','Empire State Building','Den 7'],['highline','High Line','Den 5'],
+  ['grandcentral','Grand Central Terminal','Den 3'],['dumbo','DUMBO, Brooklyn','Den 2'],['coney','Coney Island','Den 6'],
+  ['flatiron','Flatiron Building','Den 7'],['bethesda','Bethesda Terrace','Den 4'],['amnh','Noc v muzeu','Den 4'],['friends','Dům z Přátel','Den 5'],['ghost','Krotitelé duchů','Den 7'],
+  ['brandenburg','Braniborská brána, Berlín','Den 9'],
+];
+
+// ===== Pomocné funkce =====
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ===== Zámek =====
+const CODE = '1008';
+const sky = $('#sky');
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('i');
+  s.style.left = Math.random()*100 + '%'; s.style.top = Math.random()*65 + '%';
+  s.style.animationDelay = (Math.random()*3) + 's';
+  sky.appendChild(s);
+}
+const inputs = [...document.querySelectorAll('#digits input')];
+inputs.forEach((inp, i) => {
+  inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/\D/g, '').slice(-1);
+    if (inp.value && i < 3) inputs[i+1].focus();
+    checkCode();
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !inp.value && i > 0) { inputs[i-1].focus(); inputs[i-1].value = ''; }
+  });
+  inp.addEventListener('paste', e => {
+    const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4);
+    if (!t) return; e.preventDefault();
+    [...t].forEach((c, j) => inputs[j].value = c); checkCode();
+  });
+});
+$('#digits').addEventListener('submit', e => e.preventDefault());
+
+function checkCode(){
+  const v = inputs.map(i => i.value).join('');
+  if (v.length < 4) return;
+  if (v === CODE) {
+    $('#digits').classList.add('good');
+    $('#lockIcon').textContent = '🔓'; $('#lockIcon').style.transform = 'scale(1.25)';
+    $('#gateMsg').textContent = 'Vítej na palubě! ✈';
+    store.set('ny-open', '1');
+    setTimeout(unlock, 900);
+  } else {
+    const d = $('#digits'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad');
+    $('#gateMsg').textContent = 'Kód nesedí. Zkus to znovu. 🙂';
+    setTimeout(() => { inputs.forEach(i => i.value = ''); inputs[0].focus(); }, 500);
+  }
+}
+function unlock(instant){
+  const g = $('#gate');
+  if (instant) g.remove(); else { g.classList.add('open'); setTimeout(() => g.remove(), 950); }
+  document.body.classList.remove('locked');
+  initApp();
+}
+
+// ===== Aplikace (spustí se až po odemčení) =====
+let started = false;
+function initApp(){
+  if (started) return; started = true;
+  startCountdown(); renderDays(); initMap(); initStays(); renderGallery(); renderLists(); initReveal(); initNav();
+  selectDay(0);
+}
+
+// Odpočet do odletu (10. 8. 2027 11:50 pražského času)
+function startCountdown(){
+  const target = new Date('2027-08-10T11:50:00+02:00').getTime();
+  const back = new Date('2027-08-19T23:59:00+02:00').getTime();
+  const tick = () => {
+    const now = Date.now(), diff = target - now;
+    if (diff <= 0) {
+      $('#count').style.display = 'none';
+      $('#countNote').textContent = now < back ? 'Jsme na cestě! 🗽✈' : 'Byla to jízda. Kam pojedeme příště? ❤';
+      $('#countNote').style.fontSize = '20px'; return;
+    }
+    const d = Math.floor(diff/864e5), h = Math.floor(diff%864e5/36e5), m = Math.floor(diff%36e5/6e4), s = Math.floor(diff%6e4/1e3);
+    $('#cD').textContent = d; $('#cH').textContent = h; $('#cM').textContent = m; $('#cS').textContent = String(s).padStart(2,'0');
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+// Dny jako záložky
+function renderDays(){
+  const box = $('#days');
+  const all = document.createElement('button');
+  all.className = 'chip'; all.style.setProperty('--c', '#eef2f7');
+  all.innerHTML = '<small>Celý NY</small><b>Vše 🗽</b>';
+  all.onclick = () => selectDay(-1);
+  DAYS.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.setAttribute('role','tab'); b.style.setProperty('--c', d.color);
+    b.innerHTML = `<small>${d.short}</small><b>${d.date}</b>`;
+    b.onclick = () => selectDay(i);
+    box.appendChild(b);
+  });
+  box.appendChild(all);
+}
+
+let map, layer, markers = [];
+// ===== Výběr ubytování =====
+let staysMap, staysLayer, currentDay = 0;
+const homeIcon = alt => L.divIcon({ className:'', html:`<div class="home${alt ? ' alt' : ''}">🏠</div>`, iconSize:alt ? [28,28] : [34,34], iconAnchor:alt ? [14,14] : [17,17], popupAnchor:[0,-16] });
+const stayPopup = s => `<div class="pop"><img src="img/${s.img}.jpg" alt=""><div><b>${esc(s.name)}</b><small>${esc(s.area)} · <a href="${s.url}" target="_blank" rel="noopener">otevřít</a></small></div></div>`;
+
+function applyPick(){
+  const p = pickedStay();
+  HOME.splice(0, 2, ...(p || STAYS[0]).ll);
+}
+function initStays(){
+  applyPick();
+  staysMap = L.map('staysMap', { zoomControl:true, scrollWheelZoom:false, attributionControl:false });
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom:19 }).addTo(staysMap);
+  staysLayer = L.layerGroup().addTo(staysMap);
+  const fit = () => { staysMap.invalidateSize(); staysMap.fitBounds(L.latLngBounds(STAYS.map(s => s.ll)), { padding:[20,20] }); };
+  fit();
+  // Přepočítat velikost, když se mapa poprvé objeví (při startu může mít nulovou velikost)
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(fit, 150); o.disconnect(); } }).observe($('#staysMap'));
+  renderStays();
+}
+function renderStays(){
+  const id = pickedId();
+  $('#stays').innerHTML = STAYS.map(s => `
+    <div class="stay-card ${s.id === id ? 'picked' : ''}">
+      <div style="position:relative"><img src="img/${s.img}.jpg" alt="${esc(s.area)}" loading="lazy"><span class="badge">${s.id === id ? '⭐ Tvoje volba' : esc(s.area)}</span></div>
+      <div class="in">
+        <div class="eyebrow">10.–17. 8. · 7 nocí</div>
+        <h3>${esc(s.name)}</h3>
+        <p style="color:var(--muted);margin:0">${esc(s.desc)}</p>
+        <div class="facts">${s.facts.map(([k, v]) => `<div class="fact"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+        <ul class="pc">${s.plus.map(t => `<li class="plus">${esc(t)}</li>`).join('')}${s.minus.map(t => `<li class="minus">${esc(t)}</li>`).join('')}</ul>
+        <div class="btns">
+          <button class="btn pick" data-id="${s.id}">${s.id === id ? '⭐ Tady chci bydlet' : '☆ Tady chci bydlet'}</button>
+          <a class="btn ghost" href="${s.url}" target="_blank" rel="noopener">${s.site} ↗</a>
+          <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=${s.ll.join(',')}" target="_blank" rel="noopener">Mapa ↗</a>
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#stays .pick').forEach(b => b.onclick = () => {
+    // Opětovné kliknutí volbu zruší
+    store.set('ny-stay', pickedId() === b.dataset.id ? '' : b.dataset.id);
+    applyPick(); renderStays(); selectDay(currentDay);
+  });
+  staysLayer.clearLayers();
+  STAYS.forEach(s => L.marker(s.ll, { icon:homeIcon(id && s.id !== id) }).bindPopup(stayPopup(s))
+    .bindTooltip(s.name, { permanent:true, direction:'right', offset:[16,0] }).addTo(staysLayer));
+}
+function initMap(){
+  map = L.map('map', { zoomControl:true, scrollWheelZoom:false, tap:true });
+  // Esri podklad funguje i při otevření ze souboru (OSM blokuje požadavky bez Refereru)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:19, attribution:'Tiles © Esri'
+  }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  map.setView([40.73,-73.98], 12);
+  // Kolečko myši zoomuje až po kliknutí do mapy (aby nepřekáželo při scrollování)
+  map.on('click', () => map.scrollWheelZoom.enable());
+  map.on('mouseout', () => map.scrollWheelZoom.disable());
+}
+
+const popupHtml = s => `<div class="pop">${s.img ? `<img src="img/${s.img}.jpg" alt="">` : ''}<div><b>${esc(s.n)}</b><small>${esc(s.t)}</small></div></div>`;
+
+function selectDay(i){
+  [...$('#days').children].forEach((c, j) => c.classList.toggle('on', i === -1 ? j === DAYS.length : j === i));
+  currentDay = i; layer.clearLayers(); markers = [];
+  if (i === -1) return showAll();
+  const d = DAYS[i];
+  // Panel s programem dne
+  $('#dayPanel').innerHTML = `
+    <div class="day-head" style="--c:${d.color}">
+      <div class="eyebrow">${d.short} · ${d.date}</div>
+      <h3>${d.title}</h3><p>${d.intro}</p>
+    </div>
+    <ol class="stops" style="--c:${d.color}">
+      ${d.stops.map((s, k) => `
+        <li class="stop" data-k="${k}" tabindex="0">
+          <div class="ph">${s.img ? `<img src="img/${s.img}.jpg" alt="${esc(s.n)}" loading="lazy">` : `<div class="emo">${s.e || '📍'}</div>`}<div class="n">${k+1}</div></div>
+          <div class="tx">${s.go ? `<div class="go">${/^(pěšky|přes|schody|sejdeme)/.test(s.go) ? '🚶' : '🚇'} ${esc(s.go)}</div>` : ''}<div class="t">${esc(s.t)}</div><h4>${esc(s.n)}</h4><p>${esc(s.d)}</p>${tags(s)}</div>
+        </li>`).join('')}
+    </ol>
+    ${d.back ? `<div class="back">🏠 <b>Cesta domů:</b> ${esc(d.back)}</div>` : ''}
+    <div class="tip">${d.tip}</div>`;
+  // Mapa: očíslované špendlíky a trasa
+  const pts = d.stops.map(s => s.ll);
+  d.stops.forEach((s, k) => {
+    const icon = L.divIcon({ className:'', html:`<div class="pin" style="--c:${d.color}"><span>${k+1}</span></div>`, iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-28] });
+    const m = L.marker(s.ll, { icon }).bindPopup(popupHtml(s)).addTo(layer);
+    m.on('click', () => highlight(k));
+    markers.push(m);
+  });
+  L.polyline(pts, { color:d.color, weight:3, opacity:.85, dashArray:'6 8' }).addTo(layer);
+  if (d.stops.some(s => s.ll[1] < -73)) addHome();
+  map.invalidateSize();
+  map.flyToBounds(L.latLngBounds(pts), { padding:[40,40], maxZoom:15, duration:.8 });
+  document.querySelectorAll('.stop').forEach(el => {
+    const go = () => {
+      const k = +el.dataset.k; highlight(k);
+      if (window.innerWidth <= 860) document.querySelector('.mapbox').scrollIntoView({ behavior:'smooth', block:'center' });
+      map.flyTo(d.stops[k].ll, Math.max(map.getZoom(), 15), { duration:.8 });
+      setTimeout(() => markers[k].openPopup(), 850);
+    };
+    el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter') go(); };
+  });
+}
+function tags(s){
+  if (!s.f && !s.c) return '';
+  return '<div class="tags">' + (s.f ? '<span class="tg film">🎬 ' + esc(s.f) + '</span>' : '') +
+    (s.c ? '<span class="tg ' + (/zdarma/.test(s.c) ? 'free' : 'cost') + '">' + esc(s.c) + '</span>' : '') + '</div>';
+}
+function highlight(k){
+  document.querySelectorAll('.stop').forEach(el => el.classList.toggle('on', +el.dataset.k === k));
+}
+
+// Domeček = vybrané ubytování, dokud není vybráno, ukážou se všechna tři
+function addHome(){
+  const p = pickedStay();
+  (p ? [p] : STAYS).forEach(s => L.marker(s.ll, { icon:homeIcon(!p), zIndexOffset:-100 }).bindPopup(stayPopup(s)).addTo(layer));
+}
+
+// Všechna místa v New Yorku najednou (barva podle dne)
+function showAll(){
+  const pts = [];
+  $('#dayPanel').innerHTML = `
+    <div class="day-head" style="--c:#f2b705">
+      <div class="eyebrow">Celý týden</div>
+      <h3>Všechno, co v New Yorku uvidíme</h3>
+      <p>Každá barva je jeden den. Klikni na tečku v mapě nebo vyber konkrétní den nahoře.</p>
+    </div>
+    <div class="stops">${DAYS.slice(1,8).map(d => `
+      <div class="stop" style="--c:${d.color};grid-template-columns:1fr;cursor:default">
+        <div class="tx" style="padding:14px 16px"><div class="t">${d.short} · ${d.date}</div><h4>${d.title}</h4>
+        <p>${d.stops.map(s => esc(s.n)).join(' · ')}</p></div>
+      </div>`).join('')}</div>`;
+  DAYS.forEach(d => d.stops.forEach(s => {
+    if (s.ll[1] > -75 && s.ll[1] < -73.7 && s.ll[0] > 40.5 && s.ll[0] < 41) {
+      const icon = L.divIcon({ className:'', html:`<div class="dot" style="--c:${d.color}"></div>`, iconSize:[14,14], iconAnchor:[7,7] });
+      L.marker(s.ll, { icon }).bindPopup(popupHtml({ ...s, t:`${d.short} · ${s.t}` })).addTo(layer);
+      pts.push(s.ll);
+    }
+  }));
+  addHome();
+  map.invalidateSize();
+  map.flyToBounds(L.latLngBounds(pts), { padding:[30,30], duration:.8 });
+}
+
+// Galerie + lightbox
+function renderGallery(){
+  $('#gallery').innerHTML = GALLERY.map(([f, n, d]) =>
+    `<figure class="rv" data-f="${f}" data-n="${esc(n)}"><img src="img/${f}.jpg" alt="${esc(n)}" loading="lazy"><figcaption>${esc(n)}<small>${d}</small></figcaption></figure>`).join('');
+  document.querySelectorAll('#gallery figure').forEach(f => f.onclick = () => {
+    $('#lb img').src = `img/${f.dataset.f}.jpg`; $('#lb p').textContent = f.dataset.n; $('#lb').classList.add('show');
+  });
+  $('#lb').onclick = () => $('#lb').classList.remove('show');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lb').classList.remove('show'); });
+}
+
+// Odškrtávací seznamy (stav se ukládá v telefonu)
+function renderLists(){
+  const saved = JSON.parse(store.get('ny-bucket') || '{}');
+  document.querySelectorAll('.list').forEach(box => {
+    const key = box.dataset.list, items = LISTS[key];
+    box.querySelector('.items').innerHTML = items.map(([n, s], i) => {
+      const id = `${key}-${i}`;
+      return `<label><input type="checkbox" data-id="${id}" ${saved[id] ? 'checked' : ''}><span>${esc(n)}<small>${esc(s)}</small></span></label>`;
+    }).join('');
+    const upd = () => {
+      const all = box.querySelectorAll('input'), done = box.querySelectorAll('input:checked').length;
+      box.querySelector('.prog').textContent = `${done} z ${all.length} hotovo`;
+      box.querySelector('.bar i').style.width = (done / all.length * 100) + '%';
+    };
+    box.querySelectorAll('input').forEach(inp => inp.onchange = () => {
+      saved[inp.dataset.id] = inp.checked; store.set('ny-bucket', JSON.stringify(saved)); upd();
+    });
+    upd();
+  });
+}
+
+// Plynulé zobrazování prvků při scrollu
+function initReveal(){
+  if (!('IntersectionObserver' in window)) { document.querySelectorAll('.rv').forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold:.12 });
+  document.querySelectorAll('.rv').forEach(e => io.observe(e));
+}
+
+// Zvýraznění aktivní sekce v navigaci
+function initNav(){
+  const links = [...document.querySelectorAll('nav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin:'-45% 0px -50% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+}
+
+// Start až po definici všech funkcí a proměnných
+if (store.get('ny-open') === '1') unlock(true); else inputs[0].focus();
+</script>
+</body>
+</html>
