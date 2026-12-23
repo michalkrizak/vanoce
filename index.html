@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1626">
-<title>New York 2027</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗽</text></svg>">
+<title>Pro Karolínu 🎁</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,30 +31,82 @@ section{padding:72px 0 8px;scroll-margin-top:60px}
 h2{font-family:var(--serif);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.01em}
 .lead{color:var(--muted);max-width:640px;margin:0 0 28px;font-size:17px}
 
-/* ===== Zámek (heslo 1008) ===== */
+/* ===== Trezor (postupně se odjišťuje čísly 1, 0, 0, 8, otevře se heslem z palubenky) ===== */
 body.locked{overflow:hidden}
-#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;
-  background:radial-gradient(1200px 600px at 50% 110%,#1b3a63 0%,transparent 60%),linear-gradient(#060d18,#0b1626);
-  transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .9s}
-#gate.open{transform:translateY(-100%);opacity:.6}
-.gate-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.gate-sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite alternate}
-@keyframes tw{to{opacity:.15}}
-.gate-city{position:absolute;left:0;right:0;bottom:0;height:34vh;opacity:.9}
-.gate-box{position:relative;text-align:center;max-width:420px;width:100%}
-.gate-brand{font-weight:800;letter-spacing:.2em;font-size:13px;color:var(--muted)}
-.gate-brand b{color:var(--gold)}
-.gate-lock{font-size:54px;margin:18px 0 6px;display:inline-block;transition:transform .4s}
-.gate-box h1{font-family:var(--serif);font-size:34px;margin:0 0 6px}
-.gate-box p{color:var(--muted);margin:0 0 26px}
-.digits{display:flex;gap:12px;justify-content:center}
-.digits input{width:62px;height:78px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
-  color:#fff;font:700 38px/1 Consolas,"Courier New",monospace;text-align:center;caret-color:var(--gold);outline:none;transition:border-color .2s,background .2s}
-.digits input:focus{border-color:var(--gold);background:rgba(242,183,5,.08)}
-.digits.bad{animation:shake .45s}
-.digits.good input{border-color:#3ecf8e;background:rgba(62,207,142,.12)}
-@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.gate-msg{min-height:24px;margin-top:18px;color:var(--muted);font-size:15px}
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:hidden;
+  background:radial-gradient(900px 500px at 50% 0%,#3a1020 0%,transparent 70%),radial-gradient(1000px 600px at 50% 120%,#0f3b2a 0%,transparent 60%),linear-gradient(#12070c,#08120e);
+  transition:opacity .8s}
+#gate.gone{opacity:0;pointer-events:none}
+#gate{overflow-y:auto}
+@media (max-height:760px){.safe{width:min(230px,60vw)}.pad{gap:8px;margin-top:14px}.pad button{height:46px}.vault-wrap .hint{margin-bottom:12px}}
+.fl-sky{height:26vh!important}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+.vault-wrap{position:relative;text-align:center;width:100%;max-width:420px}
+.vault-wrap h1{font-family:var(--serif);font-size:clamp(28px,7vw,38px);margin:0 0 4px}
+.vault-wrap .hint{color:#d9c7b0;margin:0 0 18px;min-height:48px;font-size:15px;transition:opacity .3s}
+/* Trezor */
+.safe{position:relative;width:min(300px,76vw);aspect-ratio:1/1.08;margin:0 auto;perspective:1100px}
+.safe-body{position:absolute;inset:0;border-radius:22px;background:linear-gradient(145deg,#3b4048,#1d2026);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.12)}
+.safe-inside{position:absolute;inset:14px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#ffe9a8 0%,#f2b705 30%,#5a3a00 75%);box-shadow:inset 0 0 40px rgba(0,0,0,.6);display:grid;place-items:center;font-size:64px;overflow:hidden}
+.safe-inside span{opacity:0;transform:scale(.4);transition:all .8s .5s}
+.safe.open .safe-inside span{opacity:1;transform:scale(1)}
+.door{position:absolute;inset:10px;border-radius:14px;transform-origin:0 50%;transition:transform 1.6s cubic-bezier(.6,0,.2,1);
+  background:linear-gradient(145deg,#6d747e 0%,#4a5059 45%,#30353c 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.4),6px 0 18px rgba(0,0,0,.4);display:grid;place-items:center}
+.safe.open .door{transform:rotateY(-112deg)}
+.door::before{content:"";position:absolute;inset:14px;border-radius:10px;border:2px solid rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.rivet{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9ced6,#4a5059)}
+.hinge{position:absolute;left:-6px;width:10px;height:42px;border-radius:4px;background:linear-gradient(90deg,#2a2e34,#7a818b,#2a2e34)}
+.bolt{position:absolute;right:-16px;width:26px;height:12px;border-radius:3px;background:linear-gradient(#d6dae0,#8b929c);box-shadow:0 2px 4px rgba(0,0,0,.4);transition:transform .7s cubic-bezier(.5,0,.2,1)}
+.bolt.off{transform:translateX(-22px)}
+.leds{position:absolute;top:13%;left:50%;transform:translateX(-50%);display:flex;gap:12px}
+.led{width:14px;height:14px;border-radius:50%;background:#5b1a20;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:background .3s,box-shadow .3s}
+.led.on{background:#3ef08e;box-shadow:0 0 12px #3ef08e,inset 0 -1px 2px rgba(0,0,0,.3)}
+.led.err{background:#ff3b4e;box-shadow:0 0 12px #ff3b4e}
+.dial{position:relative;width:46%;aspect-ratio:1;border-radius:50%;margin-top:6%;
+  background:radial-gradient(circle,#2b2f35 0 30%,transparent 31%),repeating-conic-gradient(from -1deg,#e8ebef 0 2deg,transparent 2deg 9deg),radial-gradient(circle,#8a919b 0 60%,#3a3f46 61% 100%);
+  box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 0 0 4px #2b2f35;transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+.dial::after{content:"";position:absolute;left:50%;top:6%;width:4px;height:14%;margin-left:-2px;border-radius:2px;background:#e0364b}
+.dial-mark{position:absolute;top:calc(13% + 26px);left:50%;width:0;height:0;border:7px solid transparent;border-top-color:#f2b705;transform:translateX(-50%)}
+.handle{position:absolute;bottom:12%;left:50%;width:54px;height:54px;margin-left:-27px;transition:transform 1s cubic-bezier(.5,0,.2,1)}
+.handle i{position:absolute;left:50%;top:50%;width:54px;height:8px;margin:-4px 0 0 -27px;border-radius:4px;background:linear-gradient(#d6dae0,#7b828c)}
+.handle i:nth-child(2){transform:rotate(60deg)} .handle i:nth-child(3){transform:rotate(-60deg)}
+.handle b{position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8ebef,#6b727c)}
+.safe.ready .handle{transform:rotate(90deg)}
+.safe.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+/* Klávesnice a heslo */
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin-top:20px}
+.pad button{height:56px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);font:700 24px/1 var(--sans);cursor:pointer;transition:background .15s,transform .1s}
+.pad button:active{transform:scale(.94);background:rgba(242,183,5,.25)}
+.pad button.zero{grid-column:2}
+.word{display:none;margin-top:22px;gap:10px;justify-content:center}
+.word.show{display:flex}
+.word input{width:170px;height:56px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:800 26px/1 var(--sans);text-align:center;letter-spacing:.3em;text-transform:uppercase;outline:none}
+.word input:focus{border-color:var(--gold)}
+.word input::placeholder{color:rgba(255,255,255,.25)}
+.word button{height:56px;padding:0 18px;border-radius:14px;border:0;background:var(--gold);color:#1a1205;font-weight:800;font-size:18px;cursor:pointer}
+.reset-link{position:absolute;bottom:10px;right:14px;font-size:11px;color:rgba(255,255,255,.25);text-decoration:none}
+/* Let Praha → New York */
+#flight{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:linear-gradient(#050b18 0%,#0b1f3d 55%,#12365e 100%);overflow:hidden}
+#flight.show{display:grid}
+#flightSvg{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
+#flight.landed #flightSvg{opacity:.28}
+.fl-city{font:700 15px var(--sans);fill:#cfe0f5}
+.fl-ocean{font:600 13px var(--sans);fill:rgba(207,224,245,.35);letter-spacing:.4em}
+.fl-trail{fill:none;stroke:#f2b705;stroke-width:2.5;stroke-dasharray:6 9;opacity:.9}
+.fl-sky{position:absolute;left:0;right:0;bottom:0;height:20vh;opacity:0;transform:translateY(40px);transition:opacity 1.2s,transform 1.2s}
+#flight.landed .fl-sky{opacity:1;transform:none}
+.fl-text{position:relative;text-align:center;padding:20px;opacity:0;transform:translateY(20px);transition:opacity 1s .4s,transform 1s .4s;pointer-events:none}
+#flight.landed .fl-text{opacity:1;transform:none;pointer-events:auto}
+.fl-text h1{font-family:var(--serif);font-size:clamp(40px,10vw,92px);line-height:.95;margin:0 0 10px}
+.fl-text h1 em{font-style:normal;color:var(--gold)}
+.fl-text p{color:#d6e0ec;font-size:clamp(16px,3vw,20px);margin:0 0 24px}
+.fl-text .btn{font-size:18px;padding:14px 22px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:conf linear forwards}
+@keyframes conf{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
 
 /* ===== Hero s odpočtem ===== */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:0 0 64px;isolation:isolate}
@@ -235,7 +287,6 @@ footer .cred{font-size:12px;margin-top:26px;opacity:.7}
   section{padding-top:56px}
   .stop{grid-template-columns:92px 1fr;gap:12px}
   .stop .ph{min-height:100px}
-  .digits input{width:56px;height:70px;font-size:34px}
   .count div{min-width:0;flex:1}
   .facts{grid-template-columns:1fr 1fr}
 }
@@ -247,24 +298,53 @@ footer .cred{font-size:12px;margin-top:26px;opacity:.7}
 </head>
 <body class="locked">
 
-<!-- ===== Zámek ===== -->
-<div id="gate" role="dialog" aria-label="Zadej kód">
-  <div class="gate-sky" id="sky"></div>
-  <svg class="gate-city" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<!-- ===== Trezor ===== -->
+<div id="gate" role="dialog" aria-label="Trezor">
+  <div class="snow" id="snow"></div>
+  <div class="vault-wrap">
+    <h1>Co je v trezoru? 🎁</h1>
+    <p class="hint" id="hint">V každé krabičce najdeš jedno tajné číslo.<br>Zadávej je postupně, krabičku po krabičce.</p>
+    <div class="safe" id="safe">
+      <div class="safe-body"></div>
+      <div class="safe-inside"><span>✈️</span></div>
+      <div class="door">
+        <i class="hinge" style="top:16%"></i><i class="hinge" style="bottom:16%"></i>
+        <i class="bolt" style="top:14%"></i><i class="bolt" style="top:36%"></i><i class="bolt" style="top:58%"></i><i class="bolt" style="top:80%"></i>
+        <i class="rivet" style="left:12px;top:12px"></i><i class="rivet" style="right:12px;top:12px"></i><i class="rivet" style="left:12px;bottom:12px"></i><i class="rivet" style="right:12px;bottom:12px"></i>
+        <div class="leds"><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i></div>
+        <div class="dial-mark"></div>
+        <div class="dial" id="dial"></div>
+        <div class="handle"><i></i><i></i><i></i><b></b></div>
+      </div>
+    </div>
+    <div class="pad" id="pad"></div>
+    <form class="word" id="word" autocomplete="off">
+      <input id="wordIn" maxlength="3" placeholder="???" aria-label="Poslední heslo" autocapitalize="characters" spellcheck="false">
+      <button type="submit">Otevřít</button>
+    </form>
+  </div>
+  <a class="reset-link" href="?reset" title="Začít znovu">↺</a>
+</div>
+
+<!-- ===== Let do New Yorku (po otevření trezoru) ===== -->
+<div id="flight" aria-hidden="true">
+  <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" id="flightSvg">
+    <g id="flStars"></g>
+    <text class="fl-ocean" x="500" y="420" text-anchor="middle">ATLANTSKÝ OCEÁN</text>
+    <path id="flPath" d="M860 330 Q 520 40 150 330" fill="none"/>
+    <path id="flTrail" class="fl-trail" d="M860 330 Q 520 40 150 330"/>
+    <circle cx="860" cy="330" r="7" fill="#f2b705"/><text class="fl-city" x="860" y="362" text-anchor="middle">Praha</text>
+    <circle cx="150" cy="330" r="7" fill="#e0364b"><animate attributeName="r" values="7;12;7" dur="1.4s" repeatCount="indefinite"/></circle>
+    <text class="fl-city" x="150" y="362" text-anchor="middle">New York</text>
+    <g id="flPlane"><path d="M30 0 L8 -4 L-4 -26 L-11 -26 L-3 -4 L-18 -3 L-24 -11 L-29 -11 L-25 0 L-29 11 L-24 11 L-18 3 L-3 4 L-11 26 L-4 26 L8 4 Z" fill="#fff"/></g>
+  </svg>
+  <svg class="fl-sky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <path fill="#081222" d="M0 300V210h40v-30h30v50h25v-90h40v90h20v-60h35v-40h10v40h25v100h30v-150h12l8-40 8 40h12v150h25v-70h45v70h20v-120h30v-30h20v30h15v120h30V150h20v-20h40v20h20v150h25v-90h35v-50h10v-30h6v-25h4v25h6v30h10v50h35v90h30v-130h50v130h20v-60h30v-50h40v110h25v-170h14l6-30 6 30h14v170h30v-80h45v80h30v-120h40v120h25v-60h45v60h30V300z"/>
   </svg>
-  <div class="gate-box">
-    <div class="gate-brand"><b>✈</b> MICHAL AIRLINES</div>
-    <div class="gate-lock" id="lockIcon">🔒</div>
-    <h1>Pro Karolínu</h1>
-    <p>Zadej kód z krabičky.</p>
-    <form class="digits" id="digits" autocomplete="off">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="1. číslice">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="2. číslice">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="3. číslice">
-      <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="4. číslice">
-    </form>
-    <div class="gate-msg" id="gateMsg">&nbsp;</div>
+  <div class="fl-text">
+    <h1>Letíme do<br><em>New Yorku!</em> 🗽</h1>
+    <p>10.–17. srpna 2027 · ty a já ❤</p>
+    <button class="btn" id="flGo">Ukaž mi víc ✨</button>
   </div>
 </div>
 
@@ -272,7 +352,7 @@ footer .cred{font-size:12px;margin-top:26px;opacity:.7}
 <header class="hero" id="top">
   <div class="hero-bg"></div>
   <div class="wrap" style="width:100%">
-    <div class="eyebrow">10.–17. srpna 2027 · Karolína &amp; Michal</div>
+    <div class="eyebrow">10.–17. srpna 2027 · Karolínka &amp; Michal</div>
     <h1>New York,<br><em>jedeme!</em></h1>
     <p class="sub">7 nocí v New Yorku, 1 noc v Berlíně a spousta věcí, které spolu zažijeme. ❤</p>
     <div class="count" id="count">
@@ -434,7 +514,7 @@ footer .cred{font-size:12px;margin-top:26px;opacity:.7}
 
 <footer>
   <div class="wrap">
-    <p class="love">Veselé Vánoce, Karolíno ❤</p>
+    <p class="love">Veselé Vánoce, Karolínko ❤</p>
     <p>Tohle bude naše nejlepší léto. Michal</p>
     <p class="cred">Fotky míst: Wikimedia Commons (svobodné licence) · Mapa: © Esri</p>
   </div>
@@ -637,51 +717,127 @@ const store = {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// ===== Zámek =====
-const CODE = '1008';
-const sky = $('#sky');
-for (let i = 0; i < 70; i++) {
-  const s = document.createElement('i');
-  s.style.left = Math.random()*100 + '%'; s.style.top = Math.random()*65 + '%';
-  s.style.animationDelay = (Math.random()*3) + 's';
-  sky.appendChild(s);
+// ===== Trezor =====
+const DIGITS = ['1','0','0','8'];   // tajná čísla z krabiček 1–4
+const WORD = 'JFK';                 // heslo z palubenky ve finální krabičce
+const HINTS = [
+  'V každé krabičce najdeš jedno tajné číslo.<br>Zadávej je postupně, krabičku po krabičce.',
+  'Cvak! První zámek povolil. 🔓<br>Otevři krabičku číslo 2.',
+  'Dva ze čtyř. Jde ti to! ✨<br>Na řadě je krabička číslo 3.',
+  'Už jen jeden zámek. 🤫<br>Otevři krabičku číslo 4.',
+  'Trezor je odjištěný! 🎉<br>Řekni kód Michalovi. Heslo k otevření najdeš v poslední krabičce.'
+];
+if (new URLSearchParams(location.search).has('reset')) {
+  try { ['ny-open','ny-step','ny-stay','ny-bucket'].forEach(k => localStorage.removeItem(k)); } catch(e){}
+  history.replaceState(null, '', location.pathname);
 }
-const inputs = [...document.querySelectorAll('#digits input')];
-inputs.forEach((inp, i) => {
-  inp.addEventListener('input', () => {
-    inp.value = inp.value.replace(/\D/g, '').slice(-1);
-    if (inp.value && i < 3) inputs[i+1].focus();
-    checkCode();
-  });
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'Backspace' && !inp.value && i > 0) { inputs[i-1].focus(); inputs[i-1].value = ''; }
-  });
-  inp.addEventListener('paste', e => {
-    const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4);
-    if (!t) return; e.preventDefault();
-    [...t].forEach((c, j) => inputs[j].value = c); checkCode();
-  });
-});
-$('#digits').addEventListener('submit', e => e.preventDefault());
+let step = Math.min(+store.get('ny-step') || 0, 4);
+const safe = $('#safe'), leds = [...document.querySelectorAll('.led')], bolts = [...document.querySelectorAll('.bolt')];
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
 
-function checkCode(){
-  const v = inputs.map(i => i.value).join('');
-  if (v.length < 4) return;
-  if (v === CODE) {
-    $('#digits').classList.add('good');
-    $('#lockIcon').textContent = '🔓'; $('#lockIcon').style.transform = 'scale(1.25)';
-    $('#gateMsg').textContent = 'Vítej na palubě! ✈';
-    store.set('ny-open', '1');
-    setTimeout(unlock, 900);
+// Sníh
+(() => {
+  const box = $('#snow');
+  for (let i = 0; i < 60; i++) {
+    const f = document.createElement('i'), s = 2 + Math.random()*4;
+    f.style.cssText = `left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*80-40)}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s;opacity:${.3+Math.random()*.6}`;
+    box.appendChild(f);
+  }
+})();
+
+function renderSafe(){
+  leds.forEach((l, i) => l.classList.toggle('on', i < step));
+  bolts.forEach((b, i) => b.classList.toggle('off', i < step));
+  $('#dial').style.transform = `rotate(${step * 137}deg)`;
+  safe.classList.toggle('ready', step >= 4);
+  $('#hint').innerHTML = HINTS[step];
+  $('#pad').style.display = step >= 4 ? 'none' : '';
+  $('#word').classList.toggle('show', step >= 4);
+}
+// Klávesnice 1–9, 0
+$('#pad').innerHTML = [1,2,3,4,5,6,7,8,9,0].map(n => `<button type="button" class="${n === 0 ? 'zero' : ''}" data-n="${n}">${n}</button>`).join('');
+$('#pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) enterDigit(b.dataset.n); });
+document.addEventListener('keydown', e => { if (step < 4 && /^[0-9]$/.test(e.key) && $('#gate')) enterDigit(e.key); });
+
+function enterDigit(d){
+  if (step >= 4) return;
+  if (d === DIGITS[step]) {
+    step++; store.set('ny-step', step); buzz(60); renderSafe();
   } else {
-    const d = $('#digits'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad');
-    $('#gateMsg').textContent = 'Kód nesedí. Zkus to znovu. 🙂';
-    setTimeout(() => { inputs.forEach(i => i.value = ''); inputs[0].focus(); }, 500);
+    buzz([80,60,80]);
+    const led = leds[step]; led.classList.add('err'); setTimeout(() => led.classList.remove('err'), 700);
+    safe.classList.remove('shake'); void safe.offsetWidth; safe.classList.add('shake');
+    $('#hint').innerHTML = 'Tohle číslo to není. 🙂<br>Podívej se pořádně do krabičky číslo ' + (step + 1) + '.';
   }
 }
-function unlock(instant){
-  const g = $('#gate');
-  if (instant) g.remove(); else { g.classList.add('open'); setTimeout(() => g.remove(), 950); }
+
+$('#word').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#wordIn').value.trim().toUpperCase();
+  if (v === WORD) { $('#wordIn').blur(); openSafe(); }
+  else {
+    safe.classList.remove('shake'); void safe.offsetWidth; safe.classList.add('shake'); buzz([80,60,80]);
+    $('#hint').innerHTML = 'Tohle heslo to není. 🙂<br>Hledej tři písmena v poslední krabičce.';
+  }
+});
+
+function openSafe(){
+  $('#word').classList.remove('show');
+  $('#hint').innerHTML = 'Otevírám… 🔓';
+  buzz([50,50,200]);
+  safe.classList.add('open');
+  confetti();
+  setTimeout(startFlight, 2600);
+}
+
+// Konfety
+function confetti(){
+  const box = document.createElement('div'); box.className = 'confetti'; document.body.appendChild(box);
+  const colors = ['#f2b705','#e0364b','#3ecf8e','#4fa3ff','#ffffff','#ff8a3d'];
+  for (let i = 0; i < 140; i++) {
+    const c = document.createElement('i');
+    c.style.cssText = `left:${Math.random()*100}%;background:${colors[i % colors.length]};--dx:${Math.random()*200-100}px;--r:${Math.random()*1080-540}deg;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;
+    box.appendChild(c);
+  }
+  setTimeout(() => box.remove(), 6500);
+}
+
+// Animace letu: letadlo letí po oblouku z Prahy do New Yorku a přistane
+function startFlight(){
+  const fl = $('#flight'); fl.classList.add('show');
+  $('#gate').classList.add('gone'); setTimeout(() => $('#gate') && $('#gate').remove(), 900);
+  const stars = $('#flStars');
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', Math.random()*1000); c.setAttribute('cy', Math.random()*330);
+    c.setAttribute('r', Math.random()*1.4 + .3); c.setAttribute('fill', '#fff'); c.setAttribute('opacity', Math.random()*.7 + .2);
+    stars.appendChild(c);
+  }
+  const path = $('#flPath'), trail = $('#flTrail'), plane = $('#flPlane'), len = path.getTotalLength();
+  trail.style.strokeDasharray = `${len}`; trail.style.strokeDashoffset = `${len}`;
+  const dur = 5200, t0 = performance.now();
+  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const frame = now => {
+    const t = Math.min((now - t0) / dur, 1), e = ease(t), l = e * len;
+    const p = path.getPointAtLength(l), q = path.getPointAtLength(Math.min(l + 1, len)), p0 = path.getPointAtLength(Math.max(l - 1, 0));
+    const ang = Math.atan2(q.y - p0.y, q.x - p0.x) * 180 / Math.PI;
+    // Při přistání se letadlo zmenšuje (klesá)
+    const sc = 1.1 - Math.max(0, e - .75) * 2.2;
+    plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang}) scale(${Math.max(sc, .45)})`);
+    trail.style.strokeDashoffset = `${len - l}`;
+    if (t < 1) requestAnimationFrame(frame);
+    else { buzz(120); fl.classList.add('landed'); confetti(); store.set('ny-open', '1'); }
+  };
+  requestAnimationFrame(frame);
+}
+$('#flGo').onclick = () => {
+  const fl = $('#flight'); fl.style.transition = 'opacity .8s'; fl.style.opacity = '0';
+  setTimeout(() => fl.remove(), 800);
+  document.body.classList.remove('locked'); initApp(); window.scrollTo(0, 0);
+};
+
+function unlock(){
+  $('#gate') && $('#gate').remove(); $('#flight') && $('#flight').remove();
   document.body.classList.remove('locked');
   initApp();
 }
@@ -923,7 +1079,7 @@ function initNav(){
 }
 
 // Start až po definici všech funkcí a proměnných
-if (store.get('ny-open') === '1') unlock(true); else inputs[0].focus();
+if (store.get('ny-open') === '1') unlock(); else renderSafe();
 </script>
 </body>
 </html>
